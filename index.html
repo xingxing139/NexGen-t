@@ -174,15 +174,20 @@ select option {
         <div class="max-w-7xl mx-auto flex justify-between items-center">
             <div class="flex items-center space-x-10">
                 <div class="text-3xl font-black italic tracking-tighter text-white">NEX<span class="text-blue-600">GEN</span></div>
-                <div class="hidden lg:flex space-x-8 text-sm font-bold text-gray-400">
-                    <button onclick="toggleModal('buyPageOverlay', true)" class="text-blue-500 hover:text-white transition flex items-center gap-1.5">
-                        <span class="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></span> 一键买币
-                    </button>
-                    <a href="#markets" class="hover:text-white transition">现货交易</a>
-                    <a href="#" class="hover:text-white transition">衍生品</a>
-                    <a href="#" class="hover:text-white transition">储备金证明</a>
-                    <a href="#" class="hover:text-white transition">生态系统</a>
-                </div>
+                <div class="flex items-center gap-6 ml-10">
+    <a href="javascript:void(0)" onclick="openBuyPage()" class="text-blue-400 hover:text-blue-300 font-black flex items-center gap-1 transition-all">
+    <span class="w-1.5 h-1.5 bg-blue-500 rounded-full animate-pulse"></span>
+    一键买币
+</a>
+    <a href="javascript:void(0)" onclick="openContractTrade('BTC')" class="relative flex items-center gap-1 text-blue-400 hover:text-blue-300 font-bold transition group">
+        <span class="absolute -top-3 -right-2 bg-rose-500 text-[8px] text-white px-1 rounded animate-pulse">HOT</span>
+        秒合约
+    </a>
+
+    <a href="javascript:void(0)" onclick="openDerivatives()" class="text-gray-400 hover:text-white font-bold transition">衍生品</a>
+    <a href="javascript:void(0)" onclick="openPoR()" class="text-gray-400 hover:text-white font-bold transition">储备金证明</a>
+    <a href="javascript:void(0)" onclick="openEcosystem()" class="text-gray-400 hover:text-white font-bold transition">生态系统</a>
+</div>
             </div>
             <div id="nav-auth-section" class="flex items-center space-x-6">
     <div id="logged-out-view" class="flex items-center space-x-6">
@@ -620,7 +625,9 @@ select option {
                         <td class="px-8 py-7 text-emerald-400 font-bold">+1.24%</td>
                         <td class="px-8 py-7 text-gray-500">$12,452.1M</td>
                         <td class="px-8 py-7 text-right">
-                            <button class="bg-blue-600/10 text-blue-500 px-6 py-2 rounded-lg font-bold group-hover:bg-blue-600 group-hover:text-white transition">交易</button>
+                           <button onclick="openContractTrade('BTC')" class="bg-blue-600/10 text-blue-500 hover:bg-blue-600 hover:text-white px-8 py-3 rounded-2xl font-black transition-all">
+    交易
+</button>
                         </td>
                     </tr>
                     <tr class="hover:bg-white/5 transition group">
@@ -632,7 +639,9 @@ select option {
                         <td class="px-8 py-7 text-emerald-400 font-bold">+0.82%</td>
                         <td class="px-8 py-7 text-gray-500">$5,124.8M</td>
                         <td class="px-8 py-7 text-right">
-                            <button class="bg-blue-600/10 text-blue-500 px-6 py-2 rounded-lg font-bold group-hover:bg-blue-600 group-hover:text-white transition">交易</button>
+                            <button onclick="openContractTrade('ETH')" class="bg-blue-600/10 text-blue-500 hover:bg-blue-600 hover:text-white px-8 py-3 rounded-2xl font-black transition-all">
+    交易
+</button>
                         </td>
                     </tr>
                 </tbody>
@@ -935,6 +944,461 @@ select option {
                         <option>简体中文</option>
                         <option>English</option>
                     </select>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="contractTradeOverlay" class="fixed inset-0 bg-[#050505] z-[300] flex flex-col hidden animate-in fade-in duration-300">
+    <div class="h-16 border-b border-white/5 bg-black/40 backdrop-blur-xl flex items-center justify-between px-6">
+        <div class="flex items-center gap-6">
+            <button onclick="closeContractPage()" class="p-2 hover:bg-white/10 rounded-full transition-all">
+                <span class="text-gray-400 text-xl">←</span>
+            </button>
+            <div class="flex items-center gap-3">
+                <span id="targetPair" class="text-xl font-black italic tracking-tighter text-white">BTC / USDT</span>
+                <span class="bg-rose-500/10 text-rose-500 text-[10px] px-2 py-0.5 rounded font-black uppercase">秒合约</span>
+            </div>
+        </div>
+        <div class="flex items-center gap-8 font-mono">
+            <div class="text-right">
+                <p class="text-[9px] text-gray-500 font-black uppercase">最新价</p>
+                <p id="livePrice" class="text-emerald-500 font-bold">64,231.50</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex-1 flex overflow-hidden">
+        <div class="flex-1 relative bg-blue-500/5 group">
+            <div class="absolute inset-0 flex items-center justify-center">
+                <div class="text-center opacity-30">
+                    <p class="text-[60px]">📈</p>
+                    <p class="text-xs font-black uppercase tracking-[0.5em] text-blue-500">K-Line Engine Loading</p>
+                </div>
+            </div>
+            <div class="absolute top-10 left-10 p-4 glass rounded-2xl border border-white/10 hidden" id="activePosition">
+                <p class="text-[10px] text-gray-400 font-bold mb-1">当前持仓中...</p>
+                <p class="text-xl font-black text-white italic">倒计时: <span id="countDown" class="text-blue-500">30s</span></p>
+            </div>
+        </div>
+
+        <div class="w-80 bg-[#0a0a0a] border-l border-white/5 p-6 flex flex-col gap-6">
+            <div>
+                <label class="text-[10px] text-gray-500 font-black uppercase mb-3 block">选择结算周期</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <button class="py-3 bg-blue-600 text-white rounded-xl text-xs font-black border border-blue-400/30">30s / 1.8x</button>
+                    <button class="py-3 bg-white/5 text-gray-400 rounded-xl text-xs font-black border border-white/5 hover:border-white/20">60s / 2.0x</button>
+                    <button class="py-3 bg-white/5 text-gray-400 rounded-xl text-xs font-black border border-white/5 hover:border-white/20">180s / 3.5x</button>
+                    <button class="py-3 bg-white/5 text-gray-400 rounded-xl text-xs font-black border border-white/5 hover:border-white/20">300s / 5.0x</button>
+                </div>
+            </div>
+
+            <div>
+                <label class="text-[10px] text-gray-500 font-black uppercase mb-3 block">投资金额 (USDT)</label>
+                <div class="relative">
+                    <input type="number" value="100" class="w-full bg-black border border-white/10 rounded-2xl p-4 text-white font-mono outline-none focus:border-blue-500">
+                    <span class="absolute right-4 top-4 text-xs font-bold text-gray-600">USDT</span>
+                </div>
+                <div class="flex justify-between mt-2 px-1">
+                    <span class="text-[10px] text-gray-500">可用: 124,532.88</span>
+                    <button class="text-[10px] text-blue-500 font-bold">全部</button>
+                </div>
+            </div>
+
+            <div class="mt-auto space-y-3">
+                <button onclick="startTrade('UP')" class="w-full py-5 bg-emerald-500 hover:bg-emerald-400 text-white rounded-2xl font-black text-sm uppercase tracking-widest shadow-lg shadow-emerald-500/20 transition-all active:scale-95">
+                    买涨 (Call)
+                </button>
+                <button onclick="startTrade('DOWN')" class="w-full py-5 bg-rose-500 hover:bg-rose-400 text-white rounded-2xl font-black text-sm uppercase tracking-widest shadow-lg shadow-rose-500/20 transition-all active:scale-95">
+                    买跌 (Put)
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="derivativesOverlay" class="fixed inset-0 bg-[#020202] z-[400] flex flex-col hidden animate-in fade-in zoom-in-95 duration-300">
+    <div class="h-14 border-b border-white/5 bg-black/60 backdrop-blur-2xl flex items-center justify-between px-6">
+        <div class="flex items-center gap-6">
+            <button onclick="closeDerivatives()" class="p-4 hover:bg-white/10 transition-all group">
+    <svg class="w-6 h-6 text-gray-500 group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+    </svg>
+</button>
+            <div class="flex items-center gap-3">
+                <span class="text-lg font-black italic text-white">BTCUSDT <span class="text-blue-500">永续</span></span>
+                <div class="flex items-center bg-blue-500/10 border border-blue-500/20 px-2 py-0.5 rounded text-[10px] font-bold text-blue-500">
+                    杠杆 1-125x
+                </div>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-8 font-mono">
+            <div class="text-right">
+                <p class="text-[9px] text-gray-500 font-black uppercase">标记价格</p>
+                <p class="text-emerald-500 text-xs font-bold">64,235.12</p>
+            </div>
+            <div class="text-right border-l border-white/10 pl-8">
+                <p class="text-[9px] text-gray-500 font-black uppercase">资金费率 / 倒计时</p>
+                <p class="text-white text-xs font-bold">0.0100% <span class="text-gray-500 ml-1">04:22:15</span></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex-1 grid grid-cols-12 gap-0.5 p-0.5 overflow-hidden">
+        
+        <div class="col-span-1 bg-[#0a0a0a] border border-white/5 flex flex-col items-center py-4 gap-6">
+            <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-xs font-black italic">B</div>
+            <div class="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-xs font-black italic text-gray-500">E</div>
+            <div class="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-xs font-black italic text-gray-500">S</div>
+        </div>
+
+        <div class="col-span-8 flex flex-col gap-0.5">
+            <div class="flex-1 bg-[#080808] border border-white/5 relative group">
+                 <div class="absolute top-4 left-4 z-10 flex gap-2">
+                    <button class="px-2 py-1 bg-white/10 text-[10px] text-white rounded">TradingView</button>
+                    <button class="px-2 py-1 text-[10px] text-gray-500 hover:text-white transition">深度图</button>
+                </div>
+                <div class="absolute inset-0 flex items-center justify-center opacity-20">
+                    <div class="text-center">
+                        <span class="text-4xl block mb-2">📊</span>
+                        <p class="text-[10px] font-black tracking-[0.3em]">QUANTUM CHART ENGINE</p>
+                    </div>
+                </div>
+            </div>
+            <div class="h-64 bg-[#0a0a0a] border border-white/5 p-4">
+                <div class="flex gap-6 border-b border-white/5 pb-2">
+                    <button class="text-[11px] font-black text-white border-b-2 border-blue-500 pb-2">当前持仓 (0)</button>
+                    <button class="text-[11px] font-black text-gray-500 pb-2">当前委托 (0)</button>
+                    <button class="text-[11px] font-black text-gray-500 pb-2">资产余额</button>
+                </div>
+                <div class="flex flex-col items-center justify-center h-40 opacity-10">
+                    <p class="text-[10px] font-black uppercase tracking-widest">No Active Positions</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-span-3 bg-[#0d0d0d] border border-white/5 p-5 flex flex-col gap-5">
+            <div class="flex gap-2">
+                <button class="flex-1 py-1.5 bg-white/5 border border-white/10 rounded text-[10px] font-black text-white">全仓 20x</button>
+                <button class="flex-1 py-1.5 bg-white/5 border border-white/10 rounded text-[10px] font-black text-white">限价</button>
+            </div>
+
+            <div class="space-y-4">
+                <div class="space-y-2">
+                    <div class="flex justify-between text-[10px] text-gray-500 font-bold uppercase"><span>开仓价</span><span>USDT</span></div>
+                    <input type="number" value="64235.12" class="w-full bg-black border border-white/10 rounded-xl p-3 text-white font-mono text-sm outline-none focus:border-blue-500">
+                </div>
+                <div class="space-y-2">
+                    <div class="flex justify-between text-[10px] text-gray-500 font-bold uppercase"><span>数量</span><span>BTC</span></div>
+                    <input type="number" placeholder="0.00" class="w-full bg-black border border-white/10 rounded-xl p-3 text-white font-mono text-sm outline-none focus:border-blue-500">
+                </div>
+                
+                <div class="py-2">
+                    <div class="h-1 w-full bg-white/5 rounded-full relative">
+                        <div class="absolute left-0 top-0 h-full w-1/4 bg-blue-500 rounded-full"></div>
+                        <div class="absolute left-1/4 -top-1 w-3 h-3 bg-white rounded-full shadow-lg cursor-pointer"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-auto space-y-3">
+                <div class="flex justify-between text-[10px] px-1 font-bold">
+                    <span class="text-gray-500 uppercase">成本</span>
+                    <span class="text-white">0.00 USDT</span>
+                </div>
+                <button class="w-full py-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-black text-xs uppercase tracking-widest transition-all">
+                    做多 (Buy / Long)
+                </button>
+                <button class="w-full py-4 bg-rose-600 hover:bg-rose-500 text-white rounded-xl font-black text-xs uppercase tracking-widest transition-all">
+                    做空 (Sell / Short)
+                </button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div id="porOverlay" class="fixed inset-0 bg-[#050505] z-[500] flex flex-col hidden animate-in fade-in duration-500 overflow-y-auto custom-scrollbar">
+    <div class="sticky top-0 z-10 h-20 border-b border-white/5 bg-black/80 backdrop-blur-2xl flex items-center justify-between px-10">
+        <div class="flex items-center gap-4">
+            <button onclick="closePoR()" class="p-2 hover:bg-white/10 rounded-full transition-all group flex items-center justify-center">
+    <svg class="w-6 h-6 text-gray-400 group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+    </svg>
+</button>
+            <h1 class="text-2xl font-black italic tracking-tighter text-white">NEXGEN 储备金证明</h1>
+        </div>
+        <div class="flex items-center gap-6">
+            <span class="text-[10px] font-black text-emerald-500 bg-emerald-500/10 px-3 py-1 rounded-full uppercase tracking-widest border border-emerald-500/20">数据已实时上链验证</span>
+        </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto w-full py-16 px-6 space-y-20">
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="glass p-8 rounded-[2.5rem] border-t-2 border-blue-500/50">
+                <p class="text-[10px] text-gray-500 font-black uppercase tracking-[0.2em] mb-4">资产总价值</p>
+                <h3 class="text-3xl font-mono font-black text-white">$4,289,124,532.88</h3>
+                <div class="mt-6 flex items-center gap-2 text-[10px] text-emerald-500 font-bold">
+                    <span>↑ 100% 储备金比率</span>
+                </div>
+            </div>
+            <div class="glass p-8 rounded-[2.5rem] border-t-2 border-purple-500/50">
+                <p class="text-[10px] text-gray-500 font-black uppercase tracking-[0.2em] mb-4">用户总负债</p>
+                <h3 class="text-3xl font-mono font-black text-white">$4,289,124,532.88</h3>
+                <p class="mt-6 text-[10px] text-gray-500 italic">每一分资产均有 1:1 准备金支持</p>
+            </div>
+            <div class="glass p-8 rounded-[2.5rem] border-t-2 border-orange-500/50">
+                <p class="text-[10px] text-gray-500 font-black uppercase tracking-[0.2em] mb-4">更新时间</p>
+                <h3 class="text-3xl font-mono font-black text-white">2025-12-25</h3>
+                <p class="mt-6 text-[10px] text-blue-500 font-bold">快照 ID: #882910</p>
+            </div>
+        </div>
+
+        <div class="space-y-6">
+            <h2 class="text-xl font-black italic text-white uppercase tracking-tighter">主要资产储备细节</h2>
+            <div class="glass rounded-[3rem] overflow-hidden border border-white/5">
+                <table class="w-full text-left">
+                    <thead class="bg-white/5 text-[10px] font-black text-gray-500 uppercase tracking-[0.2em]">
+                        <tr>
+                            <th class="p-6">资产名称</th>
+                            <th class="p-6">钱包余额</th>
+                            <th class="p-6">用户余额</th>
+                            <th class="p-6">储备金率</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-xs font-bold divide-y divide-white/5">
+                        <tr class="hover:bg-white/5 transition">
+                            <td class="p-6 flex items-center gap-3"><span class="w-8 h-8 bg-orange-500 rounded-full flex items-center justify-center">₿</span> BTC</td>
+                            <td class="p-6 font-mono">145,230.50 BTC</td>
+                            <td class="p-6 font-mono">145,230.50 BTC</td>
+                            <td class="p-6 text-emerald-500 font-black">100%</td>
+                        </tr>
+                        <tr class="hover:bg-white/5 transition">
+                            <td class="p-6 flex items-center gap-3"><span class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-xs">Ξ</span> ETH</td>
+                            <td class="p-6 font-mono">2,104,532.00 ETH</td>
+                            <td class="p-6 font-mono">2,104,532.00 ETH</td>
+                            <td class="p-6 text-emerald-500 font-black">100%</td>
+                        </tr>
+                        <tr class="hover:bg-white/5 transition">
+                            <td class="p-6 flex items-center gap-3"><span class="w-8 h-8 bg-emerald-500 rounded-full flex items-center justify-center text-[10px]">$</span> USDT</td>
+                            <td class="p-6 font-mono">1,500,000,000.00</td>
+                            <td class="p-6 font-mono">1,500,000,000.00</td>
+                            <td class="p-6 text-emerald-500 font-black">100%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+            <div class="space-y-6">
+                <h2 class="text-3xl font-black italic text-white leading-tight">默克尔树 (Merkle Tree)<br>自验证技术</h2>
+                <p class="text-sm text-gray-400 leading-relaxed font-bold">
+                    NEXGEN 采用默克尔树证明，允许任何用户通过其唯一的“默克尔哈希”独立验证其资产是否被包含在储备快照中。这是数学层面的透明。
+                </p>
+                <div class="p-6 bg-white/5 rounded-3xl border border-white/10">
+                    <p class="text-[9px] text-gray-500 font-black uppercase mb-2">您的默克尔叶子节点哈希</p>
+                    <code class="text-[10px] text-blue-400 break-all font-mono">f3a12e88b90c12d4567f1234567890abcdef1234567890abcdef...</code>
+                </div>
+                <button class="py-4 px-8 btn-gradient rounded-2xl font-black text-xs uppercase tracking-widest">下载全量证明文件</button>
+            </div>
+            <div class="relative flex justify-center py-10">
+                <div class="flex flex-col items-center gap-8 opacity-50">
+                    <div class="w-16 h-8 border-2 border-blue-500 rounded-lg"></div>
+                    <div class="flex gap-16">
+                        <div class="w-12 h-6 border-2 border-gray-600 rounded-lg"></div>
+                        <div class="w-12 h-6 border-2 border-gray-600 rounded-lg"></div>
+                    </div>
+                    <div class="flex gap-4">
+                        <div class="w-8 h-4 border border-gray-700 rounded"></div>
+                        <div class="w-8 h-4 border border-gray-700 rounded"></div>
+                        <div class="w-8 h-4 border border-gray-700 rounded"></div>
+                        <div class="w-8 h-4 border border-gray-700 rounded"></div>
+                    </div>
+                    <p class="text-[9px] text-gray-600 uppercase font-black">Cryptographic Proof Visualization</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="ecosystemOverlay" class="fixed inset-0 bg-[#020202] z-[600] flex flex-col hidden animate-in fade-in zoom-in-95 duration-500 overflow-y-auto custom-scrollbar">
+    <div class="sticky top-0 z-20 h-20 border-b border-white/5 bg-black/60 backdrop-blur-3xl flex items-center justify-between px-10">
+        <div class="flex items-center gap-4">
+            <button onclick="closeEcosystem()" class="p-2 hover:bg-white/10 rounded-full transition group">
+                <svg class="w-6 h-6 text-gray-500 group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+            <h1 class="text-2xl font-black italic tracking-tighter text-white uppercase">NEXGEN <span class="text-blue-500">Ecosystem</span></h1>
+        </div>
+        <div class="flex items-center gap-4">
+            <span class="text-[10px] font-black text-gray-500 uppercase tracking-widest">探索多维金融宇宙</span>
+        </div>
+    </div>
+
+    <div class="relative py-24 px-10 text-center border-b border-white/5 overflow-hidden">
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-blue-600/10 blur-[120px] rounded-full -z-10"></div>
+        <h2 class="text-6xl font-black italic text-white mb-6 tracking-tighter uppercase leading-none">
+            不仅仅是<span class="text-gradient">交易</span>
+        </h2>
+        <p class="text-gray-400 max-w-2xl mx-auto text-sm font-bold leading-relaxed">
+            NEXGEN 生态系统连接去中心化金融、NFT、元宇宙与传统资产，为您构建下一代数字经济基础设施。
+        </p>
+    </div>
+
+    <div class="max-w-7xl mx-auto w-full py-20 px-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        
+        <div class="glass p-10 rounded-[3rem] border border-white/5 hover:border-blue-500/30 transition-all group cursor-pointer">
+            <div class="w-14 h-14 bg-blue-500/10 rounded-2xl flex items-center justify-center text-3xl mb-8 group-hover:scale-110 transition-transform">💰</div>
+            <h3 class="text-xl font-black italic text-white mb-3 uppercase">NexGen Earn</h3>
+            <p class="text-xs text-gray-500 leading-relaxed font-bold mb-6">灵活存放您的数字资产，享受行业领先的年化收益率。支持 100+ 币种自动复利。</p>
+            <span class="text-[10px] text-blue-500 font-black uppercase tracking-widest">了解更多 →</span>
+        </div>
+
+        <div class="glass p-10 rounded-[3rem] border border-white/5 hover:border-orange-500/30 transition-all group cursor-pointer">
+            <div class="w-14 h-14 bg-orange-500/10 rounded-2xl flex items-center justify-center text-3xl mb-8 group-hover:scale-110 transition-transform">🚀</div>
+            <h3 class="text-xl font-black italic text-white mb-3 uppercase">Launchpad</h3>
+            <p class="text-xs text-gray-500 leading-relaxed font-bold mb-6">首发优质区块链项目入口。为 NEXGEN 持有者提供独家早期投资额度与治理投票权。</p>
+            <span class="text-[10px] text-orange-500 font-black uppercase tracking-widest">查看项目 →</span>
+        </div>
+
+        <div class="glass p-10 rounded-[3rem] border border-white/5 hover:border-purple-500/30 transition-all group cursor-pointer">
+            <div class="w-14 h-14 bg-purple-500/10 rounded-2xl flex items-center justify-center text-3xl mb-8 group-hover:scale-110 transition-transform">🎨</div>
+            <h3 class="text-xl font-black italic text-white mb-3 uppercase">NFT Market</h3>
+            <p class="text-xs text-gray-500 leading-relaxed font-bold mb-6">跨链数字艺术交易平台。零版税机制，支持法币直接购买极稀有数字收藏品。</p>
+            <span class="text-[10px] text-purple-500 font-black uppercase tracking-widest">进入市场 →</span>
+        </div>
+
+        <div class="glass p-10 rounded-[3rem] border border-white/5 hover:border-emerald-500/30 transition-all group cursor-pointer">
+            <div class="w-14 h-14 bg-emerald-500/10 rounded-2xl flex items-center justify-center text-3xl mb-8 group-hover:scale-110 transition-transform">🔬</div>
+            <h3 class="text-xl font-black italic text-white mb-3 uppercase">NexGen Labs</h3>
+            <p class="text-xs text-gray-500 leading-relaxed font-bold mb-6">孵化顶尖 Web3 技术，提供深度行情分析与机构级研报，引领行业前沿。 </p>
+            <span class="text-[10px] text-emerald-500 font-black uppercase tracking-widest">查看报告 →</span>
+        </div>
+
+        <div class="glass p-10 rounded-[3rem] border border-white/5 hover:border-rose-500/30 transition-all group cursor-pointer">
+            <div class="w-14 h-14 bg-rose-500/10 rounded-2xl flex items-center justify-center text-3xl mb-8 group-hover:scale-110 transition-transform">❤️</div>
+            <h3 class="text-xl font-black italic text-white mb-3 uppercase">Charity</h3>
+            <p class="text-xs text-gray-500 leading-relaxed font-bold mb-6">透明化的区块链慈善基金。追踪每一分捐款的去向，让数字货币传递温暖。</p>
+            <span class="text-[10px] text-rose-500 font-black uppercase tracking-widest">参与公益 →</span>
+        </div>
+
+        <div class="glass p-10 rounded-[3rem] border border-white/5 hover:border-cyan-500/30 transition-all group cursor-pointer">
+            <div class="w-14 h-14 bg-cyan-500/10 rounded-2xl flex items-center justify-center text-3xl mb-8 group-hover:scale-110 transition-transform">💳</div>
+            <h3 class="text-xl font-black italic text-white mb-3 uppercase">NEX Pay</h3>
+            <p class="text-xs text-gray-500 leading-relaxed font-bold mb-6">全球商户支付解决方案。支持加密货币实时结算为法币，实现真正的无感支付。</p>
+            <span class="text-[10px] text-cyan-500 font-black uppercase tracking-widest">商户申请 →</span>
+        </div>
+    </div>
+
+    <div class="mt-auto bg-white/5 p-12 text-center">
+        <p class="text-[10px] text-gray-500 font-black uppercase tracking-[0.3em] mb-4">想要将您的项目加入我们的生态？</p>
+        <button class="px-10 py-4 btn-gradient rounded-full text-xs font-black uppercase tracking-widest">申请生态伙伴</button>
+    </div>
+</div>
+
+<div id="buyCryptoPage" class="fixed inset-0 bg-[#050505] z-[3000] hidden flex-col animate-in fade-in duration-300 overflow-y-auto">
+    <div class="h-20 border-b border-white/5 bg-black/40 backdrop-blur-2xl flex items-center justify-between px-10 sticky top-0 z-50">
+        <div class="flex items-center gap-4">
+            <button onclick="closeBuyPage()" class="p-2 hover:bg-white/10 rounded-full transition group">
+                <svg class="w-6 h-6 text-gray-500 group-hover:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <h1 class="text-2xl font-black italic tracking-tighter text-white uppercase">一键买币 <span class="text-blue-500 text-sm ml-2">快速通道</span></h1>
+        </div>
+        <div class="flex items-center gap-6">
+            <div class="text-right">
+                <p class="text-[10px] text-gray-500 font-black">当前汇率</p>
+                <p class="text-sm font-mono text-emerald-500">1 USDT ≈ 7.24 CNY</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex flex-1 max-w-7xl mx-auto w-full p-10 gap-10">
+        <div class="w-80 space-y-4">
+            <p class="text-[10px] text-gray-500 font-black uppercase tracking-widest mb-6 ml-2">选择支付方式</p>
+            
+            <div class="p-6 bg-blue-600 rounded-[2rem] border border-blue-400/30 cursor-pointer transition-all">
+                <div class="text-2xl mb-4">⚡</div>
+                <h3 class="text-white font-black italic uppercase text-sm">快捷买币</h3>
+                <p class="text-[10px] text-blue-100 mt-2">支持支付宝、微信、银行卡。实时成交，极速到账。</p>
+            </div>
+
+            <div class="p-6 glass rounded-[2rem] border border-white/5 hover:border-emerald-500/30 cursor-pointer transition-all group">
+                <div class="text-2xl mb-4 group-hover:scale-110 transition-transform">🌐</div>
+                <h3 class="text-white font-black italic uppercase text-sm">国际电汇 (Wire)</h3>
+                <p class="text-[10px] text-gray-500 mt-2">支持 SWIFT / SEPA 汇款。适合大额资产配置，手续费极低。</p>
+            </div>
+
+            <div class="p-6 glass rounded-[2rem] border border-white/5 hover:border-purple-500/30 cursor-pointer transition-all group">
+                <div class="text-2xl mb-4 group-hover:scale-110 transition-transform">🤝</div>
+                <h3 class="text-white font-black italic uppercase text-sm">C2C 交易</h3>
+                <p class="text-[10px] text-gray-500 mt-2">向当地认证商家购买。更多币种，多种本地支付支持。</p>
+            </div>
+        </div>
+
+        <div class="flex-1 space-y-8">
+            <div class="glass p-10 rounded-[3rem] border border-white/5 relative overflow-hidden">
+                <div class="absolute -top-24 -right-24 w-64 h-64 bg-blue-500/10 blur-[100px] rounded-full"></div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 relative z-10">
+                    <div class="space-y-6">
+                        <div class="space-y-2">
+                            <label class="text-[10px] text-gray-500 font-black uppercase ml-2">支付金额</label>
+                            <div class="bg-black/50 border border-white/10 rounded-3xl p-6 focus-within:border-blue-500 transition-all">
+                                <input type="number" placeholder="5,000.00" class="bg-transparent text-3xl font-mono text-white w-full outline-none">
+                                <div class="flex justify-between mt-4">
+                                    <span class="text-[10px] text-gray-500 font-bold">限额: 100 - 500,000 CNY</span>
+                                    <span class="text-sm font-black text-white">CNY</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-center text-gray-600">
+                            <svg class="w-6 h-6 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 14l-7 7-7-7m14-8l-7 7-7-7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="text-[10px] text-gray-500 font-black uppercase ml-2">预计收到</label>
+                            <div class="bg-white/5 border border-white/5 rounded-3xl p-6">
+                                <input type="text" readonly placeholder="690.60" class="bg-transparent text-3xl font-mono text-blue-400 w-full outline-none">
+                                <div class="flex justify-between mt-4">
+                                    <span class="text-[10px] text-gray-500 font-bold">参考汇率: 1 USDT ≈ 7.24 CNY</span>
+                                    <span class="text-sm font-black text-white">USDT</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col justify-between bg-white/[0.02] border border-white/5 rounded-[2.5rem] p-8">
+                        <div class="space-y-6">
+                            <h4 class="text-xs font-black text-white uppercase tracking-widest border-b border-white/5 pb-4">订单详情汇总</h4>
+                            <div class="space-y-4">
+                                <div class="flex justify-between text-xs">
+                                    <span class="text-gray-500">支付方式</span>
+                                    <span class="text-white font-bold">国际电汇 (SWIFT)</span>
+                                </div>
+                                <div class="flex justify-between text-xs">
+                                    <span class="text-gray-500">手续费</span>
+                                    <span class="text-emerald-500 font-bold">0.00 CNY (限时免费)</span>
+                                </div>
+                                <div class="flex justify-between text-xs">
+                                    <span class="text-gray-500">预计到账</span>
+                                    <span class="text-white font-bold">1-3 个工作日</span>
+                                </div>
+                            </div>
+                            <div class="p-4 bg-orange-500/10 border border-orange-500/20 rounded-2xl">
+                                <p class="text-[10px] text-orange-200 leading-relaxed font-bold">
+                                    ⚠️ 电汇须知：请确保汇款人姓名与实名认证姓名一致，否则将导致退款。电汇产生的中间行手续费由用户承担。
+                                </p>
+                            </div>
+                        </div>
+
+                        <button onclick="alert('正在生成电汇账单...')" class="w-full py-5 btn-gradient rounded-2xl font-black text-sm uppercase tracking-widest mt-8 shadow-xl shadow-blue-500/20">
+                            生成买币订单
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1254,6 +1718,275 @@ function openUserSubPage(pageId) {
     
     // 2. 打开对应的弹窗 (如果你已经写好了 securityOverlay 等 ID 的 HTML)
     toggleModal(pageId, true);
+}
+
+// 1. 点击“热门市场”的交易按钮触发此函数
+function openContractTrade(symbol) {
+    // 强制显示页面
+    const page = document.getElementById('contractTradeOverlay');
+    page.classList.remove('hidden');
+    
+    // 更新显示的币种
+    document.getElementById('targetPair').innerText = symbol + " / USDT";
+    
+    // 模拟价格实时跳动
+    setInterval(() => {
+        const basePrice = symbol === 'BTC' ? 64231 : 3446;
+        const random = (Math.random() * 2 - 1).toFixed(2);
+        document.getElementById('livePrice').innerText = (basePrice + parseFloat(random)).toFixed(2);
+    }, 1000);
+}
+
+// 2. 关闭页面函数
+function closeContractPage() {
+    document.getElementById('contractTradeOverlay').classList.add('hidden');
+}
+
+// 3. 模拟秒合约下单后的倒计时效果
+function startTrade(direction) {
+    const pos = document.getElementById('activePosition');
+    pos.classList.remove('hidden');
+    let timeLeft = 30;
+    
+    const timer = setInterval(() => {
+        timeLeft--;
+        document.getElementById('countDown').innerText = timeLeft + "s";
+        if(timeLeft <= 0) {
+            clearInterval(timer);
+            pos.classList.add('hidden');
+            alert("订单结算完成！预期收益: +80%");
+        }
+    }, 1000);
+}
+
+/**
+ * 开启秒合约交易终端
+ * @param {string} symbol - 交易币种，默认为 BTC
+ */
+function openContractTrade(symbol = 'BTC') {
+    // 1. 获取秒合约弹窗容器
+    const contractPage = document.getElementById('contractTradeOverlay');
+    
+    if (contractPage) {
+        // 2. 移除隐藏类，显示全屏交易界面
+        contractPage.classList.remove('hidden');
+        contractPage.classList.add('flex'); // 确保使用 flex 布局以适应全屏
+
+        // 3. 动态更新交易对标题
+        const pairLabel = document.getElementById('targetPair');
+        if (pairLabel) pairLabel.innerText = `${symbol} / USDT`;
+
+        // 4. 初始化订单簿跳动或行情动画
+        if (typeof generateOrderBook === "function") {
+            generateOrderBook();
+        }
+        
+        console.log(`成功进入 ${symbol} 秒合约交易模式`);
+    } else {
+        console.error("未找到 id 为 contractTradeOverlay 的容器，请确认 HTML 已添加该部分。");
+    }
+}
+
+// 关闭函数
+function closeContractPage() {
+    const contractPage = document.getElementById('contractTradeOverlay');
+    if (contractPage) {
+        contractPage.classList.add('hidden');
+        contractPage.classList.remove('flex');
+    }
+}
+
+// 在 contractTradeOverlay 的右侧面板内增加这个容器
+function updateLiveTrades() {
+    const tradeContainer = document.createElement('div');
+    tradeContainer.className = "mt-4 space-y-2 max-h-32 overflow-hidden opacity-50";
+    
+    // 模拟每 2 秒生成一条新成交
+    setInterval(() => {
+        const isUp = Math.random() > 0.5;
+        const price = (64000 + Math.random() * 500).toFixed(2);
+        const amount = (Math.random() * 1.5).toFixed(4);
+        
+        const row = document.createElement('div');
+        row.className = "flex justify-between text-[9px] font-mono animate-in slide-in-from-bottom-2";
+        row.innerHTML = `
+            <span class="${isUp ? 'text-emerald-500' : 'text-rose-500'}">${isUp ? '买入' : '卖出'}</span>
+            <span class="text-white">${price}</span>
+            <span class="text-gray-500">${amount} BTC</span>
+        `;
+        
+        tradeContainer.prepend(row);
+        if (tradeContainer.children.length > 5) tradeContainer.lastChild.remove();
+    }, 2000);
+
+    return tradeContainer;
+}
+
+// 修改 openContractTrade 函数，确保它在开启时初始化这些动效
+function openContractTrade(symbol) {
+    const page = document.getElementById('contractTradeOverlay');
+    if (page) {
+        page.classList.remove('hidden');
+        page.classList.add('flex');
+        document.getElementById('targetPair').innerText = symbol + " / USDT";
+        
+        // 如果是第一次打开，可以初始化实时成交
+        const sidePanel = page.querySelector('.w-80');
+        if (!sidePanel.querySelector('.live-trades')) {
+            const trades = updateLiveTrades();
+            trades.classList.add('live-trades');
+            sidePanel.appendChild(trades);
+        }
+    }
+}
+
+// 开启衍生品交易页
+function openDerivatives() {
+    const overlay = document.getElementById('derivativesOverlay');
+    if(overlay) {
+        overlay.classList.remove('hidden');
+        overlay.classList.add('animate-in', 'fade-in');
+        
+        // 衍生品特有的初始化：比如模拟资金费率倒计时
+        startFundingTimer();
+    }
+}
+
+// 模拟倒计时
+function startFundingTimer() {
+    // 逻辑：每秒减少时间，模拟真实的 8 小时结算机制
+    console.log("衍生品风险管理引擎已启动...");
+}
+
+// 别忘了在关闭时处理
+function closeDerivatives() {
+    document.getElementById('derivativesOverlay').classList.add('hidden');
+}
+
+function closeDerivatives() {
+    // 1. 获取衍生品页面的 ID（确保 ID 与你 HTML 中定义的一致）
+    const overlay = document.getElementById('derivativesOverlay');
+    
+    if (overlay) {
+        // 2. 隐藏页面
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+        
+        // 3. (可选) 停止该页面的实时行情模拟，节省性能
+        console.log("已退出衍生品交易页");
+    } else {
+        console.error("未找到 id 为 derivativesOverlay 的元素");
+    }
+}
+
+function openPoR() {
+    const por = document.getElementById('porOverlay');
+    if(por) {
+        por.classList.remove('hidden');
+        por.classList.add('flex');
+        // 可选：触发一个简单的计数器增加动画，让数字跳动到 100%
+    }
+}
+
+function openPoR() {
+    console.log("正在尝试打开储备金证明页面...");
+    
+    // 获取页面容器
+    const porPage = document.getElementById('porOverlay');
+    
+    if (porPage) {
+        // 移除隐藏类
+        porPage.classList.remove('hidden');
+        // 确保使用 flex 布局使其居中或铺满
+        porPage.classList.add('flex');
+        console.log("成功打开储备金证明页面");
+    } else {
+        // 如果控制台报错这个，说明你 HTML 里没写 id="porOverlay"
+        console.error("错误：未找到 id 为 'porOverlay' 的 HTML 元素。");
+        alert("页面建设中，容器未找到");
+    }
+}
+
+// 对应的关闭函数
+function closePoR() {
+    const porPage = document.getElementById('porOverlay');
+    if (porPage) {
+        porPage.classList.add('hidden');
+        porPage.classList.remove('flex');
+    }
+}
+
+// 开启生态系统页面
+function openEcosystem() {
+    console.log("正在载入 NEXGEN 生态版图...");
+    const eco = document.getElementById('ecosystemOverlay');
+    if (eco) {
+        eco.classList.remove('hidden');
+        eco.classList.add('flex');
+    }
+}
+
+// 关闭生态系统页面
+function closeEcosystem() {
+    const eco = document.getElementById('ecosystemOverlay');
+    if (eco) {
+        eco.classList.add('hidden');
+        eco.classList.remove('flex');
+    }
+}
+
+/**
+ * 开启买币/充值流程
+ */
+function openBuyCrypto() {
+    console.log("初始化一键买币协议...");
+    
+    // 方案 A: 如果你已经写好了充值弹窗
+    const depositOverlay = document.getElementById('depositOverlay');
+    if (depositOverlay) {
+        depositOverlay.classList.remove('hidden');
+        depositOverlay.classList.add('flex');
+    } else {
+        // 方案 B: 引导用户至页面底部的充值区域
+        const footerBtns = document.querySelector('.btn-gradient'); // 假设立即充值按钮有此样式
+        if (footerBtns) {
+            footerBtns.scrollIntoView({ behavior: 'smooth' });
+            // 触发一个闪烁动效提醒用户
+            footerBtns.classList.add('ring-4', 'ring-blue-500/50');
+            setTimeout(() => footerBtns.classList.remove('ring-4', 'ring-blue-500/50'), 2000);
+        } else {
+            alert("正在跳转至法币交易通道 (C2C)...");
+        }
+    }
+}
+
+/**
+ * 唤起全屏买币页面
+ */
+function openBuyPage() {
+    console.log("正在调取买币中心核心模块...");
+    const page = document.getElementById('buyCryptoPage');
+    if (page) {
+        page.classList.remove('hidden');
+        page.classList.add('flex');
+        // 强制背景禁止滚动
+        document.body.style.overflow = 'hidden';
+    } else {
+        console.error("Critical Error: 'buyCryptoPage' 容器不存在于 DOM 中。");
+        alert("系统加载中，请刷新页面。");
+    }
+}
+
+/**
+ * 关闭买币页面
+ */
+function closeBuyPage() {
+    const page = document.getElementById('buyCryptoPage');
+    if (page) {
+        page.classList.add('hidden');
+        page.classList.remove('flex');
+        document.body.style.overflow = 'auto';
+    }
 }
 
         
